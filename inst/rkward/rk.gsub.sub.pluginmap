@@ -18,10 +18,10 @@
 	-->
 	<about
 		name="rk.gsub.sub"
-		shortinfo="RKWard GUI for sub() and gsub() to find and replace patterns in character vectors."
-		longinfo="RKWard GUI for sub() and gsub() to find and replace patterns in character vectors."
-		version="0.0.7"
-		releasedate="2025-09-29"
+		shortinfo="RKWard GUI for batch sub() and gsub() pattern replacement across multiple data frame variables."
+		longinfo="RKWard GUI for batch sub() and gsub() pattern replacement across multiple data frame variables."
+		version="0.1.0"
+		releasedate="2026-12-09"
 		url="https://github.com/AlfCano/rk.gsub.sub"
 		license="GPL (&gt;= 3)"
 	>

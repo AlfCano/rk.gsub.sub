@@ -1,0 +1,123 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: rk.gsub.sub 0.1.0\n"
+"Report-Msgid-Bugs-To: alfonso.cano@correo.buap.mx\n"
+"POT-Creation-Date: 2026-03-25 09:45-0600\n"
+"PO-Revision-Date: 2026-03-25 09:45-0600\n"
+"Last-Translator: \n"
+"Language-Team: French\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "data"
+msgstr "Données"
+
+msgid "Pattern Replacement (sub/gsub)"
+msgstr "Remplacement de Modèles (sub/gsub)"
+
+msgid "This plugin provides a graphical interface for the base R functions sub() and gsub(), which perform pattern replacement in character vectors."
+msgstr "Ce plugin fournit une interface graphique pour les fonctions R de base sub() et gsub(), qui effectuent un remplacement de modèles dans des vecteurs de caractères."
+
+msgid "Select the function (sub or gsub), specify the pattern to find and the text to replace it with. Choose a character vector from a data frame as the input. Adjust options for case sensitivity, PERL compatibility, fixed matching, and byte-wise operation."
+msgstr "Sélectionnez la fonction (sub ou gsub), spécifiez le modèle à rechercher et le texte de remplacement. Choisissez un vecteur de caractères d'un data frame comme entrée. Ajustez les options pour la sensibilité à la casse, la compatibilité PERL, la correspondance exacte et l'opération par octets."
+
+msgid "Function"
+msgstr "Fonction"
+
+msgid "Choose between 'sub' (replaces only the first occurrence of the pattern in each string) and 'gsub' (replaces all occurrences)."
+msgstr "Choisissez entre 'sub' (remplace uniquement la première occurrence du modèle dans chaque chaîne) et 'gsub' (remplace toutes les occurrences)."
+
+msgid "Pattern"
+msgstr "Modèle"
+
+msgid "The regular expression or fixed string to search for. Check 'Use NA as pattern' to find existing NA values."
+msgstr "L'expression régulière ou la chaîne exacte à rechercher. Cochez 'Utiliser NA comme modèle' pour rechercher des valeurs NA existantes."
+
+msgid "Replacement"
+msgstr "Remplacement"
+
+msgid "The text to replace the found pattern with. Check 'Use NA as replacement' to insert NA instead of a string."
+msgstr "Le texte par lequel remplacer le modèle trouvé. Cochez 'Utiliser NA comme remplacement' pour insérer NA au lieu d'une chaîne."
+
+msgid "Input Vector (x)"
+msgstr "Vecteur d'Entrée (x)"
+
+msgid "Select a data frame and then the character vector column to perform the replacements on."
+msgstr "Sélectionnez un data frame puis la colonne du vecteur de caractères sur laquelle effectuer les remplacements."
+
+msgid "Options"
+msgstr "Options"
+
+msgid "Control the matching behavior: 'ignore.case', 'perl' compatible regex, 'fixed' string matching (disables regex), and 'useBytes' for byte-by-byte matching."
+msgstr "Contrôlez le comportement de correspondance : 'ignore.case' (ignorer la casse), regex compatible 'perl', correspondance de chaîne 'fixed' (exacte - désactive regex), et 'useBytes' pour une correspondance octet par octet."
+
+msgid "Save Object"
+msgstr "Enregistrer l'Objet"
+
+msgid "The results of the operation are saved to a new object in the R workspace. You can also choose to convert the final vector to a factor."
+msgstr "Les résultats de l'opération sont enregistrés dans un nouvel objet dans l'espace de travail R. Vous pouvez également choisir de convertir le vecteur final en facteur."
+
+msgid "Input character vector (x)"
+msgstr "Vecteur de caractères d'entrée (x)"
+
+msgid "Function to use"
+msgstr "Fonction à utiliser"
+
+msgid "Global replacement (gsub)"
+msgstr "Remplacement global (gsub)"
+
+msgid "First replacement (sub)"
+msgstr "Premier remplacement (sub)"
+
+msgid "Use NA as pattern"
+msgstr "Utiliser NA comme modèle"
+
+msgid "Use NA as replacement"
+msgstr "Utiliser NA comme remplacement"
+
+msgid "ignore.case"
+msgstr "ignore.case"
+
+msgid "perl"
+msgstr "perl"
+
+msgid "fixed"
+msgstr "fixed"
+
+msgid "useBytes"
+msgstr "useBytes"
+
+msgid "Convert result to factor"
+msgstr "Convertir le résultat en facteur"
+
+msgid "Save result to"
+msgstr "Enregistrer le résultat sous"
+
+msgid "Pattern Replacement"
+msgstr "Remplacement de Modèles"
+
+msgid "Data frame"
+msgstr "Tableau de données (data.frame)"
+
+msgid "Variables to process (x)"
+msgstr "Variables à traiter (x)"
+
+msgid "Matching Options"
+msgstr "Options de correspondance"
+
+msgid "New column suffix (empty = overwrite)"
+msgstr "Suffixe des nouvelles colonnes (vide = écraser)"
+
+msgid "Convert results to factor"
+msgstr "Convertir les résultats en facteur"
+
+msgid "Save result data frame to"
+msgstr "Enregistrer le tableau de données résultant dans"
+
+msgid "Data & Pattern"
+msgstr "Données et Motif"
+
+msgid "Options & Output"
+msgstr "Options et Sortie"

@@ -17,6 +17,11 @@
 		</section>
 	-->
 	<settings>
+		<caption id="tab_DatPttrn" />
+		<setting id="df_varslot">
+		</setting>
+		<setting id="x_varslot">
+		</setting>
 		<setting id="func_dropdown">
 		</setting>
 		<caption id="frm_Pattern" />
@@ -29,9 +34,8 @@
 		</setting>
 		<setting id="replacement_input">
 		</setting>
-		<setting id="x_varslot">
-		</setting>
-		<caption id="frm_Options" />
+		<caption id="tab_OptnsOtp" />
+		<caption id="frm_MtchngOp" />
 		<setting id="ignorecase_cbox">
 		</setting>
 		<setting id="perl_cbox">
@@ -39,6 +43,8 @@
 		<setting id="fixed_cbox">
 		</setting>
 		<setting id="usebytes_cbox">
+		</setting>
+		<setting id="suffix_input">
 		</setting>
 		<setting id="as_factor_cbox">
 		</setting>

@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: rk.gsub.sub 0.1.0\n"
+"Report-Msgid-Bugs-To: alfonso.cano@correo.buap.mx\n"
+"POT-Creation-Date: 2026-03-25 09:45-0600\n"
+"PO-Revision-Date: 2026-03-25 09:45-0600\n"
+"Last-Translator: \n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "data"
+msgstr "Datos"
+
+msgid "Pattern Replacement (sub/gsub)"
+msgstr "Reemplazo de Patrones (sub/gsub)"
+
+msgid "This plugin provides a graphical interface for the base R functions sub() and gsub(), which perform pattern replacement in character vectors."
+msgstr "Este plugin proporciona una interfaz gráfica para las funciones base de R sub() y gsub(), que realizan el reemplazo de patrones en vectores de caracteres."
+
+msgid "Select the function (sub or gsub), specify the pattern to find and the text to replace it with. Choose a character vector from a data frame as the input. Adjust options for case sensitivity, PERL compatibility, fixed matching, and byte-wise operation."
+msgstr "Seleccione la función (sub o gsub), especifique el patrón a buscar y el texto con el cual reemplazarlo. Elija un vector de caracteres de un marco de datos como entrada. Ajuste las opciones para distinción de mayúsculas/minúsculas, compatibilidad PERL, coincidencia fija y operación por bytes."
+
+msgid "Function"
+msgstr "Función"
+
+msgid "Choose between 'sub' (replaces only the first occurrence of the pattern in each string) and 'gsub' (replaces all occurrences)."
+msgstr "Elija entre 'sub' (reemplaza solo la primera ocurrencia del patrón en cada cadena) y 'gsub' (reemplaza todas las ocurrencias)."
+
+msgid "Pattern"
+msgstr "Patrón"
+
+msgid "The regular expression or fixed string to search for. Check 'Use NA as pattern' to find existing NA values."
+msgstr "La expresión regular o cadena fija a buscar. Marque 'Usar NA como patrón' para buscar valores NA existentes."
+
+msgid "Replacement"
+msgstr "Reemplazo"
+
+msgid "The text to replace the found pattern with. Check 'Use NA as replacement' to insert NA instead of a string."
+msgstr "El texto con el que se reemplazará el patrón encontrado. Marque 'Usar NA como reemplazo' para insertar NA en lugar de una cadena."
+
+msgid "Input Vector (x)"
+msgstr "Vector de Entrada (x)"
+
+msgid "Select a data frame and then the character vector column to perform the replacements on."
+msgstr "Seleccione un marco de datos y luego la columna de vector de caracteres en la que realizar los reemplazos."
+
+msgid "Options"
+msgstr "Opciones"
+
+msgid "Control the matching behavior: 'ignore.case', 'perl' compatible regex, 'fixed' string matching (disables regex), and 'useBytes' for byte-by-byte matching."
+msgstr "Controle el comportamiento de coincidencia: 'ignore.case' (ignorar mayúsculas), regex compatible con 'perl', coincidencia de cadena 'fixed' (fija - desactiva regex), y 'useBytes' para coincidencia byte por byte."
+
+msgid "Save Object"
+msgstr "Guardar Objeto"
+
+msgid "Data frame"
+msgstr "Marco de datos (data.frame)"
+
+msgid "Variables to process (x)"
+msgstr "Variables a procesar (x)"
+
+msgid "Matching Options"
+msgstr "Opciones de coincidencia"
+
+msgid "New column suffix (empty = overwrite)"
+msgstr "Sufijo para nuevas columnas (vacío = sobrescribir)"
+
+msgid "Convert results to factor"
+msgstr "Convertir resultados a factor"
+
+msgid "Save result data frame to"
+msgstr "Guardar marco de datos resultante en"
+
+msgid "Data & Pattern"
+msgstr "Datos y Patrón"
+
+msgid "Options & Output"
+msgstr "Opciones y Salida"

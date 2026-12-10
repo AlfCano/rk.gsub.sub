@@ -3,48 +3,75 @@
 
 function preview(){
 	
-    // Load GUI values (same as in js_calc)
-    var func = getValue("func_dropdown");
-    var use_na_pattern = getValue("na_pattern_cbox");
-    var pattern = getValue("pattern_input");
-    var use_na = getValue("na_cbox");
-    var replacement = getValue("replacement_input");
-    var x_vector = getValue("x_varslot");
-    var ignore_case = getValue("ignorecase_cbox");
-    var use_perl = getValue("perl_cbox");
-    var is_fixed = getValue("fixed_cbox");
-    var use_bytes = getValue("usebytes_cbox");
-    var convert_to_factor = getValue("as_factor_cbox");
-
-    // Build R command arguments (same as in js_calc)
-    var rOptions = [];
-    if (use_na_pattern == "1") {
-      rOptions.push("pattern=NA");
-    } else {
-      rOptions.push("pattern=\"" + pattern + "\"");
-    }
-    if (use_na == "1") {
-      rOptions.push("replacement=NA");
-    } else {
-      rOptions.push("replacement=\"" + replacement + "\"");
-    }
-    rOptions.push("x=" + x_vector);
-    if (ignore_case == "1") { rOptions.push("ignore.case=TRUE"); }
-    if (use_perl == "1") { rOptions.push("perl=TRUE"); }
-    if (is_fixed == "1") { rOptions.push("fixed=TRUE"); }
-    if (use_bytes == "1") { rOptions.push("useBytes=TRUE"); }
-
-    // For the preview, first save result to a temporary vector
-    var command = "preview_vector <- " + func + "(\n  " + rOptions.join(",\n  ") + "\n)\n";
-    echo(command);
-
-    // Conditionally convert the temporary vector to a factor
-    if (convert_to_factor == "1") {
-      echo("preview_vector <- as.factor(preview_vector)\n");
+    function getCols(id) {
+        var raw = getValue(id);
+        if (!raw) return [];
+        return raw.split("\n").filter(function(n){ return n != ""; }).map(function(item) {
+            if (item.indexOf("[[") > -1) {
+                var m = item.match(/\[\[\"(.*?)\"\]\]/);
+                return m ? m[1] : item;
+            } else if (item.indexOf("$") > -1) {
+                return item.substring(item.lastIndexOf("$") + 1);
+            }
+            return item;
+        });
     }
 
-    // Finally, create the special "preview_data" data.frame that RKWard expects
-    echo("preview_data <- data.frame(replaced_vector=preview_vector)\n");
+    function escR(str) {
+        return String(str).replace(/"/g, "\\\"");
+    }
+
+    function buildBatchCode(targetObj, isPreview) {
+        var df = getValue("df_varslot");
+        var cols = getCols("x_varslot");
+        if (!df || cols.length === 0) return;
+
+        var func = getValue("func_dropdown");
+        var use_na_pattern = getValue("na_pattern_cbox") == "1";
+        var pattern = escR(getValue("pattern_input"));
+        var use_na_rep = getValue("na_cbox") == "1";
+        var replacement = escR(getValue("replacement_input"));
+        var ignore_case = getValue("ignorecase_cbox") == "1";
+        var use_perl = getValue("perl_cbox") == "1";
+        var is_fixed = getValue("fixed_cbox") == "1";
+        var use_bytes = getValue("usebytes_cbox") == "1";
+        var suffix = escR(getValue("suffix_input"));
+        var as_factor = getValue("as_factor_cbox") == "1";
+
+        var cols_r = "c(" + cols.map(function(c) { return "\"" + escR(c) + "\""; }).join(", ") + ")";
+
+        echo("target_cols <- " + cols_r + "\n");
+        if (isPreview) {
+            echo(targetObj + " <- head(" + df + "[, target_cols, drop = FALSE], 50)\n");
+        } else {
+            echo(targetObj + " <- " + df + "\n");
+        }
+
+        echo("for (col in target_cols) {\n");
+        if (use_na_pattern) {
+            echo("  res <- as.character(" + targetObj + "[[col]])\n");
+            var rep_val = use_na_rep ? "NA_character_" : "\"" + replacement + "\"";
+            echo("  res[is.na(res)] <- " + rep_val + "\n");
+        } else {
+            var rOptions = [];
+            rOptions.push("pattern = \"" + pattern + "\"");
+            rOptions.push(use_na_rep ? "replacement = NA_character_" : "replacement = \"" + replacement + "\"");
+            rOptions.push("x = as.character(" + targetObj + "[[col]])");
+            if (ignore_case) { rOptions.push("ignore.case = TRUE"); }
+            if (use_perl)    { rOptions.push("perl = TRUE"); }
+            if (is_fixed)    { rOptions.push("fixed = TRUE"); }
+            if (use_bytes)   { rOptions.push("useBytes = TRUE"); }
+            echo("  res <- " + func + "(" + rOptions.join(", ") + ")\n");
+        }
+
+        if (as_factor) {
+            echo("  res <- as.factor(res)\n");
+        }
+        echo("  " + targetObj + "[[paste0(col, \"" + suffix + "\")]] <- res\n");
+        echo("}\n");
+    }
+  
+    buildBatchCode("preview_data", true);
   
 }
 
@@ -59,45 +86,75 @@ function calculate(is_preview){
 
 	// the R code to be evaluated
 
-    // Load GUI values
-    var func = getValue("func_dropdown");
-    var use_na_pattern = getValue("na_pattern_cbox");
-    var pattern = getValue("pattern_input");
-    var use_na = getValue("na_cbox");
-    var replacement = getValue("replacement_input");
-    var x_vector = getValue("x_varslot");
-    var ignore_case = getValue("ignorecase_cbox");
-    var use_perl = getValue("perl_cbox");
-    var is_fixed = getValue("fixed_cbox");
-    var use_bytes = getValue("usebytes_cbox");
-    var convert_to_factor = getValue("as_factor_cbox");
-    var save_name = getValue("save_obj.objectname");
-
-    // Build R command arguments
-    var rOptions = [];
-    if (use_na_pattern == "1") {
-      rOptions.push("pattern=NA");
-    } else {
-      rOptions.push("pattern=\"" + pattern + "\"");
+    function getCols(id) {
+        var raw = getValue(id);
+        if (!raw) return [];
+        return raw.split("\n").filter(function(n){ return n != ""; }).map(function(item) {
+            if (item.indexOf("[[") > -1) {
+                var m = item.match(/\[\[\"(.*?)\"\]\]/);
+                return m ? m[1] : item;
+            } else if (item.indexOf("$") > -1) {
+                return item.substring(item.lastIndexOf("$") + 1);
+            }
+            return item;
+        });
     }
-    if (use_na == "1") {
-      rOptions.push("replacement=NA");
-    } else {
-      rOptions.push("replacement=\"" + replacement + "\"");
-    }
-    rOptions.push("x=" + x_vector);
-    if (ignore_case == "1") { rOptions.push("ignore.case=TRUE"); }
-    if (use_perl == "1") { rOptions.push("perl=TRUE"); }
-    if (is_fixed == "1") { rOptions.push("fixed=TRUE"); }
-    if (use_bytes == "1") { rOptions.push("useBytes=TRUE"); }
 
-    // Assemble and print the final R command
-    var command = "replaced.vector <- " + func + "(\n  " + rOptions.join(",\n  ") + "\n)\n";
-    echo(command);
-
-    if (convert_to_factor == "1") {
-      echo("replaced.vector <- as.factor(replaced.vector)\n");
+    function escR(str) {
+        return String(str).replace(/"/g, "\\\"");
     }
+
+    function buildBatchCode(targetObj, isPreview) {
+        var df = getValue("df_varslot");
+        var cols = getCols("x_varslot");
+        if (!df || cols.length === 0) return;
+
+        var func = getValue("func_dropdown");
+        var use_na_pattern = getValue("na_pattern_cbox") == "1";
+        var pattern = escR(getValue("pattern_input"));
+        var use_na_rep = getValue("na_cbox") == "1";
+        var replacement = escR(getValue("replacement_input"));
+        var ignore_case = getValue("ignorecase_cbox") == "1";
+        var use_perl = getValue("perl_cbox") == "1";
+        var is_fixed = getValue("fixed_cbox") == "1";
+        var use_bytes = getValue("usebytes_cbox") == "1";
+        var suffix = escR(getValue("suffix_input"));
+        var as_factor = getValue("as_factor_cbox") == "1";
+
+        var cols_r = "c(" + cols.map(function(c) { return "\"" + escR(c) + "\""; }).join(", ") + ")";
+
+        echo("target_cols <- " + cols_r + "\n");
+        if (isPreview) {
+            echo(targetObj + " <- head(" + df + "[, target_cols, drop = FALSE], 50)\n");
+        } else {
+            echo(targetObj + " <- " + df + "\n");
+        }
+
+        echo("for (col in target_cols) {\n");
+        if (use_na_pattern) {
+            echo("  res <- as.character(" + targetObj + "[[col]])\n");
+            var rep_val = use_na_rep ? "NA_character_" : "\"" + replacement + "\"";
+            echo("  res[is.na(res)] <- " + rep_val + "\n");
+        } else {
+            var rOptions = [];
+            rOptions.push("pattern = \"" + pattern + "\"");
+            rOptions.push(use_na_rep ? "replacement = NA_character_" : "replacement = \"" + replacement + "\"");
+            rOptions.push("x = as.character(" + targetObj + "[[col]])");
+            if (ignore_case) { rOptions.push("ignore.case = TRUE"); }
+            if (use_perl)    { rOptions.push("perl = TRUE"); }
+            if (is_fixed)    { rOptions.push("fixed = TRUE"); }
+            if (use_bytes)   { rOptions.push("useBytes = TRUE"); }
+            echo("  res <- " + func + "(" + rOptions.join(", ") + ")\n");
+        }
+
+        if (as_factor) {
+            echo("  res <- as.factor(res)\n");
+        }
+        echo("  " + targetObj + "[[paste0(col, \"" + suffix + "\")]] <- res\n");
+        echo("}\n");
+    }
+  
+    buildBatchCode("replaced.df", false);
   
 }
 
@@ -108,10 +165,8 @@ function printout(is_preview){
 	// printout the results
 	if(!is_preview) {
 		new Header(i18n("Pattern Replacement (sub/gsub) results")).print();	
-	}{
-        var header_cmd = "rk.header(\"Pattern replacement results saved to object: " + getValue("save_obj.objectname") + "\", level=3);\n";
-        echo(header_cmd);
-    }
+	}
+    echo("rk.header(\"Pattern replacement results saved to: " + getValue("save_obj.objectname") + "\", level=3);\n");
   
 	if(!is_preview) {
 		//// save result object
@@ -121,7 +176,7 @@ function printout(is_preview){
 		var saveObjParent = getValue("save_obj.parent");
 		// assign object to chosen environment
 		if(saveObjActive) {
-			echo(".GlobalEnv$" + saveObj + " <- replaced.vector\n");
+			echo(".GlobalEnv$" + saveObj + " <- replaced.df\n");
 		}	
 	}
 

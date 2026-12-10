@@ -1,14 +1,14 @@
 Package: rk.gsub.sub
 Type: Package
-Title: RKWard GUI for sub() and gsub() to find and replace patterns in
-        character vectors.
-Version: 0.0.7
-Date: 2025-09-29
+Title: RKWard GUI for batch sub() and gsub() pattern replacement across
+        multiple data frame variables.
+Version: 0.1.0
+Date: 2026-12-09
 Author: Alfonso Cano Robles
 Maintainer: Alfonso Cano Robles <alfonso.cano@correo.buap.mx>
 Enhances: rkward
-Description: RKWard GUI for sub() and gsub() to find and replace
-        patterns in character vectors.
+Description: RKWard GUI for batch sub() and gsub() pattern replacement
+        across multiple data frame variables.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyLoad: yes

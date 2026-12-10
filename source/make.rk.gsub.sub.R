@@ -1,7 +1,9 @@
 local({
   # Golden Rule 1: Single script wrapped in local()
-require(rkwarddev)
-  # Define plugin metadata (Golden Rule 5)
+  require(rkwarddev)
+  rkwarddev.required("0.08-1")
+
+  # Define plugin metadata
   about.info <- rk.XML.about(
     name = "rk.gsub.sub",
     author = person(
@@ -11,24 +13,24 @@ require(rkwarddev)
       role = c("aut", "cre")
     ),
     about = list(
-      desc = "RKWard GUI for sub() and gsub() to find and replace patterns in character vectors.",
-      version = "0.0.7",
-      url = "https://github.com/AlfCano/rk.gsub.sub"
+      desc = "RKWard GUI for batch sub() and gsub() pattern replacement across multiple data frame variables.",
+      version = "0.1.0",
+      date = format(Sys.Date(), "%Y-%m-%d"),
+      url = "https://github.com/AlfCano/rk.gsub.sub",
+      license = "GPL (>= 3)"
     )
   )
 
-  # Golden Rule 2: Define and assemble the help file
+  # Golden Rule 2: Help file
   plugin_help_list <- list(
     title = "Pattern Replacement (sub/gsub)",
-    summary = "This plugin provides a graphical interface for the base R functions sub() and gsub(), which perform pattern replacement in character vectors.",
-    usage = "Select the function (sub or gsub), specify the pattern to find and the text to replace it with. Choose a character vector from a data frame as the input. Adjust options for case sensitivity, PERL compatibility, fixed matching, and byte-wise operation.",
+    summary = "This plugin provides a graphical interface for batch pattern replacement using base R sub() and gsub() across one or more columns of a data frame.",
+    usage = "Select a data frame (the variable selector auto-focuses on its columns), choose one or more character/factor variables, specify the pattern and replacement, configure options, and save or preview the resulting data frame.",
     sections = list(
-      "Function" = "Choose between 'sub' (replaces only the first occurrence of the pattern in each string) and 'gsub' (replaces all occurrences).",
-      "Pattern" = "The regular expression or fixed string to search for. Check 'Use NA as pattern' to find existing NA values.",
-      "Replacement" = "The text to replace the found pattern with. Check 'Use NA as replacement' to insert NA instead of a string.",
-      "Input Vector (x)" = "Select a data frame and then the character vector column to perform the replacements on.",
-      "Options" = "Control the matching behavior: 'ignore.case', 'perl' compatible regex, 'fixed' string matching (disables regex), and 'useBytes' for byte-by-byte matching.",
-      "Save Object" = "The results of the operation are saved to a new object in the R workspace. You can also choose to convert the final vector to a factor."
+      "Data & Variables" = "Select a data.frame first to auto-focus the variable selector, then pick one or more target columns.",
+      "Function" = "Choose between 'gsub' (replaces all occurrences) and 'sub' (replaces only the first occurrence per string).",
+      "Pattern & Replacement" = "Enter a regular expression or fixed string, or check 'Use NA' to match or insert missing values.",
+      "Options & Output" = "Control matching behavior (ignore.case, perl, fixed, useBytes), set a suffix for new columns (leave empty to overwrite inside the saved data frame), and optionally convert results to factor."
     )
   )
   help_doc <- rk.rkh.doc(
@@ -42,13 +44,27 @@ require(rkwarddev)
 
   ## UI components
   var_selector <- rk.XML.varselector(id.name = "main_var_selector")
-  x_varslot <- rk.XML.varslot(
-    label = "Input character vector (x)",
+  df_varslot <- rk.XML.varslot(
+    label = "Data frame",
     source = "main_var_selector",
-    classes = "character",
+    classes = "data.frame",
+    required = TRUE,
+    id.name = "df_varslot"
+  )
+  x_varslot <- rk.XML.varslot(
+    label = "Variables to process (x)",
+    source = "main_var_selector",
+    classes = c("character", "factor"),
+    multi = TRUE,
     required = TRUE,
     id.name = "x_varslot"
   )
+
+  # Auto-Focus logic (Golden Rule 11)
+  logic_main <- rk.XML.logic(
+    rk.XML.connect(governor = df_varslot, get = "available", client = var_selector, set = "root")
+  )
+
   func_dropdown <- rk.XML.dropdown(
     label = "Function to use",
     options = list(
@@ -57,148 +73,154 @@ require(rkwarddev)
     ),
     id.name = "func_dropdown"
   )
+
   na_pattern_cbox <- rk.XML.cbox(label = "Use NA as pattern", value = "1", id.name = "na_pattern_cbox")
   pattern_input <- rk.XML.input(label = "Pattern", id.name = "pattern_input")
-  pattern_frame <- rk.XML.frame(na_pattern_cbox, pattern_input, label="Pattern")
+  pattern_frame <- rk.XML.frame(na_pattern_cbox, pattern_input, label = "Pattern")
+
   na_cbox <- rk.XML.cbox(label = "Use NA as replacement", value = "1", id.name = "na_cbox")
   replacement_input <- rk.XML.input(label = "Replacement", id.name = "replacement_input")
   replacement_frame <- rk.XML.frame(na_cbox, replacement_input, label = "Replacement")
+
   ignorecase_cbox <- rk.XML.cbox(label = "ignore.case", value = "1", id.name = "ignorecase_cbox")
   perl_cbox <- rk.XML.cbox(label = "perl", value = "1", id.name = "perl_cbox")
   fixed_cbox <- rk.XML.cbox(label = "fixed", chk = TRUE, value = "1", id.name = "fixed_cbox")
   usebytes_cbox <- rk.XML.cbox(label = "useBytes", value = "1", id.name = "usebytes_cbox")
   options_frame <- rk.XML.frame(
-    ignorecase_cbox, perl_cbox, fixed_cbox, usebytes_cbox, label = "Options"
-  )
-  as_factor_cbox <- rk.XML.cbox(label = "Convert result to factor", value = "1", id.name = "as_factor_cbox")
-  save_obj <- rk.XML.saveobj(
-    label = "Save result to", initial = "replaced.vector", chk = TRUE, id.name = "save_obj"
+    ignorecase_cbox, perl_cbox, fixed_cbox, usebytes_cbox, label = "Matching Options"
   )
 
-  # NEW: Preview button, as seen in the rk.cSplit example
+  suffix_input <- rk.XML.input(
+    label = "New column suffix (empty = overwrite)",
+    initial = "_rep",
+    id.name = "suffix_input"
+  )
+  as_factor_cbox <- rk.XML.cbox(label = "Convert results to factor", value = "1", id.name = "as_factor_cbox")
+  save_obj <- rk.XML.saveobj(
+    label = "Save result data frame to", initial = "replaced.df", chk = TRUE, id.name = "save_obj"
+  )
   preview_button <- rk.XML.preview(mode = "data")
 
-  # Assemble the dialog
-  controls_col <- rk.XML.col(
-    func_dropdown,
-    pattern_frame,
-    replacement_frame,
-    x_varslot,
-    options_frame,
-    as_factor_cbox,
-    save_obj,
-    preview_button # ADDED to layout
-  )
+  # Compact Tabbed Dialog
   dialog_content <- rk.XML.dialog(
-    child = rk.XML.row(var_selector, controls_col),
-    label = "Pattern Replacement"
+    label = "Pattern Replacement (sub/gsub)",
+    child = rk.XML.row(
+      var_selector,
+      rk.XML.col(
+        rk.XML.tabbook(tabs = list(
+          "Data & Pattern" = rk.XML.col(
+            df_varslot,
+            x_varslot,
+            func_dropdown,
+            pattern_frame,
+            replacement_frame,
+            rk.XML.stretch()
+          ),
+          "Options & Output" = rk.XML.col(
+            options_frame,
+            suffix_input,
+            as_factor_cbox,
+            rk.XML.stretch(),
+            preview_button,
+            save_obj
+          )
+        ))
+      )
+    )
   )
 
-  ## JavaScript generation
-  js_calc <- '
-    // Load GUI values
-    var func = getValue("func_dropdown");
-    var use_na_pattern = getValue("na_pattern_cbox");
-    var pattern = getValue("pattern_input");
-    var use_na = getValue("na_cbox");
-    var replacement = getValue("replacement_input");
-    var x_vector = getValue("x_varslot");
-    var ignore_case = getValue("ignorecase_cbox");
-    var use_perl = getValue("perl_cbox");
-    var is_fixed = getValue("fixed_cbox");
-    var use_bytes = getValue("usebytes_cbox");
-    var convert_to_factor = getValue("as_factor_cbox");
-    var save_name = getValue("save_obj.objectname");
-
-    // Build R command arguments
-    var rOptions = [];
-    if (use_na_pattern == "1") {
-      rOptions.push("pattern=NA");
-    } else {
-      rOptions.push("pattern=\\"" + pattern + "\\"");
+  ## JavaScript Helpers & Generator
+  js_helpers <- '
+    function getCols(id) {
+        var raw = getValue(id);
+        if (!raw) return [];
+        return raw.split("\\n").filter(function(n){ return n != ""; }).map(function(item) {
+            if (item.indexOf("[[") > -1) {
+                var m = item.match(/\\[\\[\\"(.*?)\\"\\]\\]/);
+                return m ? m[1] : item;
+            } else if (item.indexOf("$") > -1) {
+                return item.substring(item.lastIndexOf("$") + 1);
+            }
+            return item;
+        });
     }
-    if (use_na == "1") {
-      rOptions.push("replacement=NA");
-    } else {
-      rOptions.push("replacement=\\"" + replacement + "\\"");
+
+    function escR(str) {
+        return String(str).replace(/"/g, "\\\\\\"");
     }
-    rOptions.push("x=" + x_vector);
-    if (ignore_case == "1") { rOptions.push("ignore.case=TRUE"); }
-    if (use_perl == "1") { rOptions.push("perl=TRUE"); }
-    if (is_fixed == "1") { rOptions.push("fixed=TRUE"); }
-    if (use_bytes == "1") { rOptions.push("useBytes=TRUE"); }
 
-    // Assemble and print the final R command
-    var command = "replaced.vector <- " + func + "(\\n  " + rOptions.join(",\\n  ") + "\\n)\\n";
-    echo(command);
+    function buildBatchCode(targetObj, isPreview) {
+        var df = getValue("df_varslot");
+        var cols = getCols("x_varslot");
+        if (!df || cols.length === 0) return;
 
-    if (convert_to_factor == "1") {
-      echo("replaced.vector <- as.factor(replaced.vector)\\n");
+        var func = getValue("func_dropdown");
+        var use_na_pattern = getValue("na_pattern_cbox") == "1";
+        var pattern = escR(getValue("pattern_input"));
+        var use_na_rep = getValue("na_cbox") == "1";
+        var replacement = escR(getValue("replacement_input"));
+        var ignore_case = getValue("ignorecase_cbox") == "1";
+        var use_perl = getValue("perl_cbox") == "1";
+        var is_fixed = getValue("fixed_cbox") == "1";
+        var use_bytes = getValue("usebytes_cbox") == "1";
+        var suffix = escR(getValue("suffix_input"));
+        var as_factor = getValue("as_factor_cbox") == "1";
+
+        var cols_r = "c(" + cols.map(function(c) { return "\\"" + escR(c) + "\\""; }).join(", ") + ")";
+
+        echo("target_cols <- " + cols_r + "\\n");
+        if (isPreview) {
+            echo(targetObj + " <- head(" + df + "[, target_cols, drop = FALSE], 50)\\n");
+        } else {
+            echo(targetObj + " <- " + df + "\\n");
+        }
+
+        echo("for (col in target_cols) {\\n");
+        if (use_na_pattern) {
+            echo("  res <- as.character(" + targetObj + "[[col]])\\n");
+            var rep_val = use_na_rep ? "NA_character_" : "\\"" + replacement + "\\"";
+            echo("  res[is.na(res)] <- " + rep_val + "\\n");
+        } else {
+            var rOptions = [];
+            rOptions.push("pattern = \\"" + pattern + "\\"");
+            rOptions.push(use_na_rep ? "replacement = NA_character_" : "replacement = \\"" + replacement + "\\"");
+            rOptions.push("x = as.character(" + targetObj + "[[col]])");
+            if (ignore_case) { rOptions.push("ignore.case = TRUE"); }
+            if (use_perl)    { rOptions.push("perl = TRUE"); }
+            if (is_fixed)    { rOptions.push("fixed = TRUE"); }
+            if (use_bytes)   { rOptions.push("useBytes = TRUE"); }
+            echo("  res <- " + func + "(" + rOptions.join(", ") + ")\\n");
+        }
+
+        if (as_factor) {
+            echo("  res <- as.factor(res)\\n");
+        }
+        echo("  " + targetObj + "[[paste0(col, \\"" + suffix + "\\")]] <- res\\n");
+        echo("}\\n");
     }
   '
 
-  # NEW: JavaScript logic for the preview button
-  js_gsub_preview <- '
-    // Load GUI values (same as in js_calc)
-    var func = getValue("func_dropdown");
-    var use_na_pattern = getValue("na_pattern_cbox");
-    var pattern = getValue("pattern_input");
-    var use_na = getValue("na_cbox");
-    var replacement = getValue("replacement_input");
-    var x_vector = getValue("x_varslot");
-    var ignore_case = getValue("ignorecase_cbox");
-    var use_perl = getValue("perl_cbox");
-    var is_fixed = getValue("fixed_cbox");
-    var use_bytes = getValue("usebytes_cbox");
-    var convert_to_factor = getValue("as_factor_cbox");
+  js_calc <- paste0(js_helpers, '
+    buildBatchCode("replaced.df", false);
+  ')
 
-    // Build R command arguments (same as in js_calc)
-    var rOptions = [];
-    if (use_na_pattern == "1") {
-      rOptions.push("pattern=NA");
-    } else {
-      rOptions.push("pattern=\\"" + pattern + "\\"");
-    }
-    if (use_na == "1") {
-      rOptions.push("replacement=NA");
-    } else {
-      rOptions.push("replacement=\\"" + replacement + "\\"");
-    }
-    rOptions.push("x=" + x_vector);
-    if (ignore_case == "1") { rOptions.push("ignore.case=TRUE"); }
-    if (use_perl == "1") { rOptions.push("perl=TRUE"); }
-    if (is_fixed == "1") { rOptions.push("fixed=TRUE"); }
-    if (use_bytes == "1") { rOptions.push("useBytes=TRUE"); }
+  js_gsub_preview <- paste0(js_helpers, '
+    buildBatchCode("preview_data", true);
+  ')
 
-    // For the preview, first save result to a temporary vector
-    var command = "preview_vector <- " + func + "(\\n  " + rOptions.join(",\\n  ") + "\\n)\\n";
-    echo(command);
-
-    // Conditionally convert the temporary vector to a factor
-    if (convert_to_factor == "1") {
-      echo("preview_vector <- as.factor(preview_vector)\\n");
-    }
-
-    // Finally, create the special "preview_data" data.frame that RKWard expects
-    echo("preview_data <- data.frame(replaced_vector=preview_vector)\\n");
-  '
-
-  js_print <- '{
-        var header_cmd = "rk.header(\\"Pattern replacement results saved to object: " + getValue("save_obj.objectname") + "\\", level=3);\\n";
-        echo(header_cmd);
-    }
+  js_print <- '
+    echo("rk.header(\\"Pattern replacement results saved to: " + getValue("save_obj.objectname") + "\\", level=3);\\n");
   '
 
   # Create the plugin skeleton
   rk.plugin.skeleton(
     about = about.info,
     path = ".",
-    xml = list(dialog = dialog_content),
-    # UPDATED: js list now includes the preview script
+    xml = list(dialog = dialog_content, logic = logic_main),
     js = list(
-        calculate = js_calc,
-        preview = js_gsub_preview,
-        printout = js_print
+      calculate = js_calc,
+      preview = js_gsub_preview,
+      printout = js_print
     ),
     rkh = list(help = help_doc),
     pluginmap = list(
@@ -208,14 +230,8 @@ require(rkwarddev)
     create = c("pmap", "xml", "js", "desc", "rkh"),
     load = TRUE,
     overwrite = TRUE,
-    show = TRUE
+    show = FALSE
   )
 
-  # Golden Rule 9: Provide final instructions to the user
-  cat("\nPlugin files generated.\n\nTo complete the installation, please run the following commands in your R console:\n\n")
-  cat("  # Installs or updates dependencies and message catalog\n")
-  cat("  rk.updatePluginMessages(plugin.dir=\"rk.gsub.sub\")\n\n")
-  cat("  # Install the plugin package\n")
-  cat("  devtools::install(\"rk.gsub.sub\")\n")
-
+  cat("\nPlugin 'rk.gsub.sub' (v0.1.0) generated.\n")
 })
